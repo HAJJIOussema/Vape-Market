@@ -3942,6 +3942,21 @@ p {
   flex-wrap: wrap;
 }
 
+.admin-image-upload {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-image-preview {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
 .admin-form-actions .button {
   margin-top: 0;
 }

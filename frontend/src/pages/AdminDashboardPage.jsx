@@ -14,7 +14,8 @@ import {
   getAdminInventory, getAdminOrders, getAdminProducts, getAdminUser, getAdminUsers,
   getInventoryMovements, updateAdminBrand, updateAdminCategory, updateAdminProduct,
 } from '../services/adminService.js'
-import { resolveImageUrl } from '../services/imageService.js'
+import { resolveImageUrl, storageBucket } from '../services/imageService.js'
+import { supabase } from '../services/db.js'
 import { confirmAdminOrder, cancelAdminOrder } from '../services/orderService.js'
 
 const emptyCatalogForm = { name: '', slug: '', image_path: '' }
@@ -505,6 +506,8 @@ function CatalogSection({
   const [form, setForm] = useState(emptyCatalogForm)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef(null)
 
   function resetForm() {
     setEditing(null)
@@ -520,6 +523,26 @@ function CatalogSection({
       image_path: item.image_path || '',
     })
     setError('')
+  }
+
+  async function uploadImage(file) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setError('Fichier image requis.'); return }
+    if (file.size > 5 * 1024 * 1024) { setError('Image trop lourde (5 Mo max).'); return }
+    setUploading(true)
+    setError('')
+    try {
+      const ext = file.name.split('.').pop() || 'png'
+      const path = `catalog/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+      const { error: uploadError } = await supabase.storage.from(storageBucket).upload(path, file, { contentType: file.type, cacheControl: '31536000' })
+      if (uploadError) throw uploadError
+      setForm((current) => ({ ...current, image_path: path }))
+    } catch (uploadError) {
+      setError(uploadError.message || 'Envoi impossible.')
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
   }
 
   async function save(event) {
@@ -589,13 +612,22 @@ function CatalogSection({
           />
         </label>
         <label>
-          Chemin de l’image
-          <input
-            maxLength={500}
-            placeholder={imagePlaceholder}
-            value={form.image_path}
-            onChange={(event) => setForm({ ...form, image_path: event.target.value })}
-          />
+          Image
+          <div className="admin-image-upload">
+            {form.image_path && (
+              <img className="admin-image-preview" src={resolveImageUrl(form.image_path)} alt="" loading="lazy" />
+            )}
+            <input
+              maxLength={500}
+              placeholder={imagePlaceholder}
+              value={form.image_path}
+              onChange={(event) => setForm({ ...form, image_path: event.target.value })}
+            />
+            <button type="button" className="button button-secondary button-small" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+              {uploading ? 'Envoi…' : '📷 Uploader'}
+            </button>
+            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden onChange={(event) => uploadImage(event.target.files?.[0])} />
+          </div>
         </label>
         <div className="admin-form-actions">
           <button className="button" type="submit" disabled={saving}>

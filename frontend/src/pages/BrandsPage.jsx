@@ -7,14 +7,13 @@ import { getProducts } from '../services/productService.js'
 
 const brandsCatalog = [
   { name: 'Vozol', slug: 'vozol', logo: '/brands/vozol.png' },
-  { name: 'Wotofo Nexpod', slug: 'wotofo-nexpod', logo: '/brands/nexpod.png' },
-  { name: 'Wotofo Nexbar', slug: 'wotofo-nexbar', logo: '/brands/wotofo.png' },
+  { name: 'Wotofo', slug: 'wotofo', logo: '/brands/wotofo.png' },
   { name: 'Mazaya Deep Cloud', slug: 'mazaya-deep-cloud', logo: '/brands/mazaya.png' },
   { name: 'Al Fakher', slug: 'al-fakher', logo: '/brands/al-fakher.png' },
-  { name: 'Capsule Nexpod', slug: 'capsule-nexpod', logo: '/brands/nexpod.png' },
   { name: 'Lequide', slug: 'lequide', logo: '/brands/refillo.png' },
   { name: 'Refillo', slug: 'refillo', logo: '/brands/refillo.png' },
   { name: 'Crown Bar', slug: 'crown-bar', logo: '/brands/crown-bar.png' },
+  { name: 'AL-WAHA Rocket 250K', slug: 'al-waha-rocket-250k', logo: '/brands/crown-bar.png' },
 ]
 
 function BrandsPage() {
