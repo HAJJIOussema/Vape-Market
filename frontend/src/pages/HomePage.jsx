@@ -79,11 +79,14 @@ function HomePage({ onNavigate }) {
   const brands = useMemo(() => {
     const brandCatalog = [
       { name: 'Vozol', slug: 'vozol', logo: '/brands/vozol.png' },
-      { name: 'Nexpod', slug: 'nexpod', logo: '/brands/nexpod.png' },
-      { name: 'Refillo', slug: 'refillo', logo: '/brands/refillo.png' },
-      { name: 'Deep Cloud', slug: 'deep-cloud', logo: '/brands/deep-cloud.png' },
-      { name: 'Mazaya', slug: 'mazaya', logo: '/brands/mazaya.png' },
+      { name: 'Wotofo Nexpod', slug: 'wotofo-nexpod', logo: '/brands/nexpod.png' },
+      { name: 'Wotofo Nexbar', slug: 'wotofo-nexbar', logo: '/brands/wotofo.png' },
+      { name: 'Mazaya Deep Cloud', slug: 'mazaya-deep-cloud', logo: '/brands/mazaya.png' },
       { name: 'Al Fakher', slug: 'al-fakher', logo: '/brands/al-fakher.png' },
+      { name: 'Capsule Nexpod', slug: 'capsule-nexpod', logo: '/brands/nexpod.png' },
+      { name: 'Lequide', slug: 'lequide', logo: '/brands/refillo.png' },
+      { name: 'Refillo', slug: 'refillo', logo: '/brands/refillo.png' },
+      { name: 'Crown Bar', slug: 'crown-bar', logo: '/brands/crown-bar.png' },
     ]
     return brandCatalog.map((brand) => ({
       ...brand,

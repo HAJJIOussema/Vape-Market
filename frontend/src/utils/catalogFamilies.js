@@ -15,7 +15,7 @@ export const catalogFamilies = [
     name: 'VOZOL',
     slug: 'vozol',
     logo: '/brands/vozol.png',
-    products: ['vozol-50k'],
+    products: ['vozol-gear', 'vozol-star'],
   },
   {
     name: 'WOTOFO',
@@ -51,13 +51,13 @@ export const catalogFamilies = [
     name: 'CAPSULES',
     slug: 'capsules',
     logo: null,
-    products: ['capsule-nexpod-15k', 'capsule-nexpod-30k'],
+    products: ['capsule-nexpod-5k', 'capsule-nexpod-15k', 'capsule-nexpod-30k'],
   },
   {
     name: 'E-LIQUIDES',
     slug: 'e-liquides',
     logo: null,
-    products: [],
+    products: ['salt-15ml', 'salt-30ml'],
   },
 ]
 
