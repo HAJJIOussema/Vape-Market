@@ -23,7 +23,9 @@ function CartPage() {
   // One idempotency key per distinct order attempt: a retry or double click
   // re-sends the same key (no duplicate order), any change gets a new one.
   const attempt = useRef({ signature: '', key: '' })
-  const total = items.reduce((sum, item) => sum + Number(item.variant.price_tnd) * item.quantity, 0)
+  const DELIVERY_FEE = 8
+  const subtotal = items.reduce((sum, item) => sum + Number(item.variant.price_tnd) * item.quantity, 0)
+  const total = subtotal + DELIVERY_FEE
 
   if (items.length === 0) {
     return (
@@ -197,11 +199,11 @@ function CartPage() {
           <h2>Récapitulatif</h2>
           <div className="summary-row">
             <span>Sous-total</span>
-            <span>{total.toFixed(3)} TND</span>
+            <span>{subtotal.toFixed(3)} TND</span>
           </div>
           <div className="summary-row">
             <span>Livraison</span>
-            <span className="summary-free">Offerte</span>
+            <span>{DELIVERY_FEE.toFixed(3)} TND</span>
           </div>
           <div className="summary-total">
             <span>Total</span>

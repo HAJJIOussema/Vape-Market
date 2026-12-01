@@ -183,6 +183,19 @@ function AdminDashboardPage() {
           : 'Nouvelle commande reçue.',
       })
       playNotificationSound()
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('VAPE MARKET — Nouvelle commande', {
+            body: newOrders.length > 1
+              ? `${newOrders.length} nouvelles commandes reçues.`
+              : 'Une nouvelle commande vient d’arriver.',
+            icon: '/favicon.png',
+            tag: 'vape-market-order',
+          })
+        } catch {
+          // ignore
+        }
+      }
       if (currentSection === 'orders' || currentSection === 'dashboard') {
         setData((previous) => ({ ...previous, orders }))
       }
@@ -193,8 +206,11 @@ function AdminDashboardPage() {
   }, [currentSection])
 
   useEffect(() => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {})
+    }
     checkNewOrders()
-    const intervalId = window.setInterval(checkNewOrders, 30000)
+    const intervalId = window.setInterval(checkNewOrders, 15000)
     return () => window.clearInterval(intervalId)
   }, [checkNewOrders])
 
