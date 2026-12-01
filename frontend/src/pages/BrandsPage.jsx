@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ImageWithFallback from '../components/ImageWithFallback.jsx'
 import { getProducts } from '../services/productService.js'
+import { resolveImageUrl } from '../services/imageService.js'
 
 const brandsCatalog = [
   { name: 'Vozol', slug: 'vozol', logo: '/brands/vozol.png' },
@@ -41,13 +42,18 @@ function BrandsPage() {
     }
   }, [])
 
-  const brands = useMemo(() => brandsCatalog.map((brand) => ({
-    ...brand,
-    count: products.filter((product) => {
+  const brands = useMemo(() => brandsCatalog.map((brand) => {
+    const matching = products.filter((product) => {
       const productBrand = product.brands?.name || product.brand?.name || product.brand_name || ''
       return productBrand.toLowerCase() === brand.name.toLowerCase()
-    }).length,
-  })), [products])
+    })
+    const brandImage = matching.map((product) => product.brands?.image_path || product.brand?.image_path).find(Boolean)
+    return {
+      ...brand,
+      logo: brandImage ? resolveImageUrl(brandImage) : brand.logo,
+      count: matching.length,
+    }
+  }), [products])
 
   if (status === 'loading') return <LoadingSpinner />
   if (status === 'error') return <p className="notice notice-error" role="alert">{error}</p>

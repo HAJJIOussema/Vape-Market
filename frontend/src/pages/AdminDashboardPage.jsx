@@ -509,6 +509,35 @@ function CatalogSection({
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
 
+  async function uploadImage(file) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setError('Fichier image requis.'); return }
+    if (file.size > 5 * 1024 * 1024) { setError('Image trop lourde (5 Mo max).'); return }
+    setUploading(true)
+    setError('')
+    try {
+      const ext = file.name.split('.').pop() || 'png'
+      const path = `catalog/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+      const { error: uploadError } = await supabase.storage.from(storageBucket).upload(path, file, { contentType: file.type, cacheControl: '31536000' })
+      if (uploadError) throw uploadError
+      setForm((current) => ({ ...current, image_path: path }))
+      // Auto-save for an existing item so the image appears immediately.
+      if (editing?.id) {
+        try {
+          await updateItem(editing.id, { ...form, image_path: path })
+          await onReload()
+        } catch {
+          // keep the path in the form; the user can save manually
+        }
+      }
+    } catch (uploadError) {
+      setError(uploadError.message || 'Envoi impossible.')
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
   function resetForm() {
     setEditing(null)
     setForm(emptyCatalogForm)
@@ -523,26 +552,6 @@ function CatalogSection({
       image_path: item.image_path || '',
     })
     setError('')
-  }
-
-  async function uploadImage(file) {
-    if (!file) return
-    if (!file.type.startsWith('image/')) { setError('Fichier image requis.'); return }
-    if (file.size > 5 * 1024 * 1024) { setError('Image trop lourde (5 Mo max).'); return }
-    setUploading(true)
-    setError('')
-    try {
-      const ext = file.name.split('.').pop() || 'png'
-      const path = `catalog/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-      const { error: uploadError } = await supabase.storage.from(storageBucket).upload(path, file, { contentType: file.type, cacheControl: '31536000' })
-      if (uploadError) throw uploadError
-      setForm((current) => ({ ...current, image_path: path }))
-    } catch (uploadError) {
-      setError(uploadError.message || 'Envoi impossible.')
-    } finally {
-      setUploading(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
-    }
   }
 
   async function save(event) {
@@ -613,18 +622,18 @@ function CatalogSection({
         </label>
         <label>
           Image
-          <div className="admin-image-upload">
+          <div
+            className="admin-image-upload"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => { event.preventDefault(); uploadImage(event.dataTransfer.files?.[0]) }}
+          >
             {form.image_path && (
               <img className="admin-image-preview" src={resolveImageUrl(form.image_path)} alt="" loading="lazy" />
             )}
-            <input
-              maxLength={500}
-              placeholder={imagePlaceholder}
-              value={form.image_path}
-              onChange={(event) => setForm({ ...form, image_path: event.target.value })}
-            />
-            <button type="button" className="button button-secondary button-small" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
-              {uploading ? 'Envoi…' : '📷 Uploader'}
+            <button type="button" className="photo-add" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+              <span aria-hidden="true">＋</span>
+              {uploading ? 'Envoi…' : 'Ajouter une image'}
+              <small>ou glissez-la ici · JPG, PNG, WebP · 5 Mo max</small>
             </button>
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden onChange={(event) => uploadImage(event.target.files?.[0])} />
           </div>

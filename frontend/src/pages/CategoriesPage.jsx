@@ -5,6 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ImageWithFallback from '../components/ImageWithFallback.jsx'
 import { getProducts } from '../services/productService.js'
 import { catalogFamilies } from '../utils/catalogFamilies.js'
+import { resolveImageUrl } from '../services/imageService.js'
 
 function CategoriesPage() {
   const navigate = useNavigate()
@@ -33,10 +34,15 @@ function CategoriesPage() {
     }
   }, [])
 
-  const families = useMemo(() => catalogFamilies.map((family) => ({
-    ...family,
-    count: products.filter((product) => family.products.includes(product.slug)).length,
-  })), [products])
+  const families = useMemo(() => catalogFamilies.map((family) => {
+    const matching = products.filter((product) => family.products.includes(product.slug))
+    const categoryImage = matching.map((product) => product.categories?.image_path).find(Boolean)
+    return {
+      ...family,
+      logo: categoryImage ? resolveImageUrl(categoryImage) : family.logo,
+      count: matching.length,
+    }
+  }), [products])
 
   if (status === 'loading') return <LoadingSpinner />
   if (status === 'error') return <p className="notice notice-error" role="alert">{error}</p>
