@@ -1770,8 +1770,14 @@ p {
 
 .product-details {
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
   gap: 44px;
+  align-items: start;
+}
+
+.product-details-media {
+  position: sticky;
+  top: 24px;
 }
 
 .product-details-media {
