@@ -4,7 +4,7 @@ import HomePage from './pages/HomePage.jsx'
 import ProductsPage from './pages/ProductsPage.jsx'
 import ProductDetailsPage from './pages/ProductDetailsPage.jsx'
 import CategoriesPage from './pages/CategoriesPage.jsx'
-import BrandsPage from './pages/BrandsPage.jsx'
+
 import CartPage from './pages/CartPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -27,7 +27,6 @@ function RoutedApp() {
   const searchParams = new URLSearchParams(location.search)
   const searchQuery = searchParams.get('q') || ''
   const categoryId = searchParams.get('category_id') || ''
-  const brandSlug = searchParams.get('brand') || ''
   const familySlug = searchParams.get('family') || ''
 
   function navigateTo(page) {
@@ -51,10 +50,10 @@ function RoutedApp() {
       >
         <Routes>
           <Route path="/" element={<HomePage onNavigate={navigateTo} />} />
-          <Route path="/products" element={<ProductsPage searchQuery={searchQuery} categoryId={categoryId} brandSlug={brandSlug} familySlug={familySlug} />} />
+          <Route path="/products" element={<ProductsPage searchQuery={searchQuery} categoryId={categoryId} familySlug={familySlug} />} />
           <Route path="/products/:slug" element={<ProductDetailsPage key={location.pathname} />} />
           <Route path="/categories" element={<CategoriesPage />} />
-          <Route path="/marques" element={<BrandsPage />} />
+
           <Route path="/cart" element={<CartPage />} />
           <Route path="/commande/confirmation" element={<OrderConfirmationPage />} />
           <Route path="/suivi-commande" element={<GuestOrderLookupPage />} />

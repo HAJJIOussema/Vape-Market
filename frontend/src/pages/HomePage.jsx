@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
-import ImageWithFallback from '../components/ImageWithFallback.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import { getProducts } from '../services/productService.js'
@@ -53,7 +51,6 @@ function HomePage({ onNavigate }) {
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const reduceMotion = useReducedMotion()
-  const navigate = useNavigate()
 
   useEffect(() => {
     let active = true
@@ -74,27 +71,6 @@ function HomePage({ onNavigate }) {
   }, [])
 
   const bestSellers = useMemo(() => products.slice(0, 8), [products])
-  // Hero uses the project cover image.
-
-  const brands = useMemo(() => {
-    const brandCatalog = [
-      { name: 'Vozol', slug: 'vozol', logo: '/brands/vozol.png' },
-      { name: 'Wotofo', slug: 'wotofo', logo: '/brands/wotofo.png' },
-      { name: 'Mazaya Deep Cloud', slug: 'mazaya-deep-cloud', logo: '/brands/mazaya.png' },
-      { name: 'Al Fakher', slug: 'al-fakher', logo: '/brands/al-fakher.png' },
-      { name: 'Lequide', slug: 'lequide', logo: '/brands/refillo.png' },
-      { name: 'Refillo', slug: 'refillo', logo: '/brands/refillo.png' },
-      { name: 'Crown Bar', slug: 'crown-bar', logo: '/brands/crown-bar.png' },
-      { name: 'AL-WAHA Rocket 250K', slug: 'al-waha-rocket-250k', logo: '/brands/crown-bar.png' },
-    ]
-    return brandCatalog.map((brand) => ({
-      ...brand,
-      count: products.filter((product) => {
-        const productBrand = product.brands?.name || product.brand?.name || ''
-        return productBrand.toLowerCase() === brand.name.toLowerCase()
-      }).length,
-    }))
-  }, [products])
 
   return (
     <>
@@ -108,8 +84,7 @@ function HomePage({ onNavigate }) {
           <span className="hero-badge">VAPE MARKET • LE MEILLEUR CHOIX DE PUFFS</span>
           <h1>Découvrez notre collection de Puffs</h1>
           <p>
-            Des marques premium,
-            des saveurs incroyables
+            Des saveurs incroyables
             et une qualité garantie.
           </p>
           <div className="hero-actions">
@@ -134,43 +109,7 @@ function HomePage({ onNavigate }) {
         <div className="hero-glow" aria-hidden="true" />
       </motion.section>
 
-      {brands.length > 0 && (
-        <section id="marques" className="section-block brand-section">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow eyebrow-dark">Marques</span>
-              <h2>Nos marques</h2>
-            </div>
-          </div>
-          <div className="brand-showcase">
-            {brands.map((brand, index) => (
-              <motion.button
-                type="button"
-                className="brand-showcase-card"
-                key={brand.slug}
-                onClick={() => navigate(`/products?brand=${encodeURIComponent(brand.slug)}`)}
-                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileHover={reduceMotion ? undefined : { y: -4 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <ImageWithFallback
-                  className="brand-showcase-image"
-                  src={brand.logo}
-                  alt={brand.name}
-                  loading="lazy"
-                  fallbackClassName="brand-showcase-image brand-showcase-fallback"
-                  fallbackLabel={`Logo ${brand.name}`}
-                />
-                <strong>{brand.name}</strong>
-                <span>{brand.count} produit{brand.count > 1 ? 's' : ''}</span>
-              </motion.button>
-            ))}
-          </div>
-        </section>
-      )}
+
 
       <section className="assurance-section">
         <div className="assurance-grid">

@@ -32,7 +32,6 @@ function Header({ currentPage, onNavigate, searchQuery, onSearch }) {
 
   const navigation = [
     { page: 'products', label: t('navProducts') },
-    { page: 'marques', label: t('navBrands') },
     { page: user ? 'account' : 'login', label: t('navAccount') },
   ]
 
