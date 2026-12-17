@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth.js'
 
 function RegisterPage() {
   const navigate = useNavigate()
-  const { user, loading, configured, configError } = useAuth()
+  const { user, loading, configured, serviceUnavailable, configError } = useAuth()
   const [form, setForm] = useState({ full_name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
@@ -46,11 +46,11 @@ function RegisterPage() {
       submitLabel="Créer mon compte"
       form={form}
       setForm={setForm}
-      error={error || (!configured ? configError : '')}
+      error={error || configError}
       submitting={submitting || loading}
       onSubmit={submit}
       register
-      disabled={!configured}
+      disabled={!configured || serviceUnavailable}
     >
       {info && <p className="form-message is-success" role="status">{info}</p>}
       <p>Déjà inscrit ? <Link to="/login">Se connecter</Link></p>

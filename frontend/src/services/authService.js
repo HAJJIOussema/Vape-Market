@@ -1,4 +1,10 @@
-import { AUTH_NOT_CONFIGURED_MESSAGE, authConfigured, supabase } from './supabase.js'
+import {
+  AUTH_NOT_CONFIGURED_MESSAGE,
+  AUTH_SERVICE_RESTRICTED_MESSAGE,
+  authConfigured,
+  isSupabaseServiceRestrictedError,
+  supabase,
+} from './supabase.js'
 
 function requireAuthConfig() {
   if (!authConfigured) {
@@ -9,6 +15,13 @@ function requireAuthConfig() {
 
 function normalizeAuthError(error, fallbackMessage) {
   if (!error) return null
+  if (isSupabaseServiceRestrictedError(error)) {
+    return Object.assign(new Error(AUTH_SERVICE_RESTRICTED_MESSAGE), {
+      status: error.status,
+      code: error.code,
+      kind: 'service_restricted',
+    })
+  }
   return Object.assign(new Error(error.message || fallbackMessage), {
     status: error.status,
     code: error.code,

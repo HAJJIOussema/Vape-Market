@@ -540,10 +540,10 @@ function CatalogSection({
       // Auto-save for an existing item so the image appears immediately.
       if (editing?.id) {
         try {
-          await updateItem(editing.id, { ...form, image_path: path })
+          await updateItem(editing.id, { name: (form.name || '').trim(), slug: (form.slug || '').trim(), image_path: path })
           await onReload()
-        } catch {
-          // keep the path in the form; the user can save manually
+        } catch (e) {
+          setError(e?.message || 'Image envoyée mais enregistrement automatique échoué. Cliquez sur Modifier pour sauvegarder.')
         }
       }
     } catch (uploadError) {
@@ -647,12 +647,19 @@ function CatalogSection({
               <img className="admin-image-preview" src={resolveImageUrl(form.image_path)} alt="" loading="lazy" />
             )}
             <button type="button" className="photo-add" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
-              <span aria-hidden="true">＋</span>
-              {uploading ? 'Envoi…' : 'Ajouter une image'}
-              <small>ou glissez-la ici · JPG, PNG, WebP · 5 Mo max</small>
+              <span aria-hidden="true">+</span>
+              {uploading ? 'Envoi…' : 'Ajouter une image (depuis l\'ordinateur)'}
+              <small>ou glissez-la ici — JPG, PNG, WebP — 5 Mo max</small>
             </button>
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden onChange={(event) => uploadImage(event.target.files?.[0])} />
           </div>
+          <small style={{ display: 'block', marginTop: 6 }}>Ou saisissez un chemin/URL manuellement :</small>
+          <input
+            type="text"
+            placeholder="catalog/mon-image.png ou /brands/logo.png"
+            value={form.image_path}
+            onChange={(event) => setForm((c) => ({ ...c, image_path: event.target.value }))}
+          />
         </label>
         <div className="admin-form-actions">
           <button className="button" type="submit" disabled={saving}>

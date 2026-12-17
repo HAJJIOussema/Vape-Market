@@ -8,7 +8,7 @@ import { useAuth } from '../context/useAuth.js'
 function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, loading, configured, configError } = useAuth()
+  const { user, loading, configured, serviceUnavailable, configError } = useAuth()
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -44,10 +44,10 @@ function LoginPage() {
       submitLabel="Se connecter"
       form={form}
       setForm={setForm}
-      error={error || (!configured ? configError : '')}
+      error={error || configError}
       submitting={submitting || loading}
       onSubmit={submit}
-      disabled={!configured}
+      disabled={!configured || serviceUnavailable}
     >
       <p>Pas encore de compte ? <Link to="/register">Créer un compte</Link></p>
     </AuthForm>
